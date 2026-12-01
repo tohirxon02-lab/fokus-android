@@ -425,27 +425,28 @@ function vStats(){
   h+='<div class="card" style="margin-top:18px"><div class="mut" style="margin-bottom:10px">Ma‘lumot shu telefonning brauzerida saqlanadi.</div><button class="btn gh full" onclick="resetAll()">Hamma ma‘lumotni o‘chirish</button></div>';
   return h;
 }
+var LASTERR='';
 var NATIVE=false;
 try{NATIVE=!!(window.Fokus&&window.Fokus.ready&&window.Fokus.ready())}catch(e){NATIVE=false}
 function natPerm(){try{return NATIVE&&window.Fokus.hasPerm()}catch(e){return false}}
-function nativeSync(silent){
+function natSync(silent){
   if(!NATIVE)return false;
   if(!natPerm()){render();return false}
-  var n=0;
+  var n=0;LASTERR='';
   for(var o=0;o<14;o++){
     try{
       var d=JSON.parse(window.Fokus.stats(o));
-      if(!d||!d.ok)continue;
+      if(!d||!d.ok){if(d&&d.err)LASTERR=d.err;continue}
       var k=shift(TODAY,-o);
       S.usage[k]={screen:d.screenMin/60,unlocks:d.unlocks||0,apps:(d.apps||[]).map(function(a){return{n:a.n,m:a.m}}),auto:true};
       n++;
-    }catch(e){}
+    }catch(e){LASTERR=String(e&&e.message||e)}
   }
   save();render();
   if(!silent)toast(n+' kunlik statistika yangilandi');
   return true;
 }
-window.nativeSync=function(){return nativeSync(true)};
+window.nativeSync=function(){return natSync(true)};
 function vMonNative(){
   var g=S.settings,u=U(TODAY);
   var h=hdr('\ud83d\udcf1','Monitoring','Avtomatik \u00b7 tizimdan o\u2018qiladi',null);
@@ -456,13 +457,13 @@ function vMonNative(){
       '<div class="mut" style="margin-top:12px;text-align:center">Ro\u2018yxatdan <b>FOKUS</b> ni toping \u2192 yoqing \u2192 orqaga qayting</div></div>';
     return h;
   }
-  if(!u)nativeSync(true);
+  if(!u)natSync(true);
   u=U(TODAY)||{screen:0,unlocks:0,apps:[]};
   var over=u.screen>g.goalScreen;
   h+='<div class="card"><div class="row"><div class="ic g">\u2713</div><div style="flex:1">'+
     '<div style="font-weight:700;font-size:15px">Avtomatik rejim yoqilgan</div>'+
     '<div class="mut">Ma\u2018lumot telefon tizimidan olinadi</div></div></div>'+
-    '<button class="btn sec full" style="margin-top:13px" onclick="nativeSync(false)">Hozir yangilash</button></div>';
+    '<button class="btn sec full" style="margin-top:13px" onclick="natSync(false)">Hozir yangilash</button></div>';
   h+='<div class="grid"><div class="st"><div class="v" style="color:'+(over?'var(--bad)':'var(--ok)')+'">'+u.screen.toFixed(1)+' s</div><div class="l">bugungi ekran vaqti \u00b7 limit '+g.goalScreen+' s</div></div>'+
     '<div class="st"><div class="v" style="color:'+(u.unlocks>g.goalUnlock?'var(--warn)':'var(--ok)')+'">'+u.unlocks+'</div><div class="l">blokdan ochish \u00b7 limit '+g.goalUnlock+'</div></div></div>';
   if(u.apps&&u.apps.length){
@@ -470,6 +471,7 @@ function vMonNative(){
       var cl=['b','p','v','o','g','r'][i%6];
       return '<div><div class="row" style="gap:10px"><div class="ic sm '+cl+'">'+esc(a.n.charAt(0).toUpperCase())+'</div><span>'+esc(a.n)+'</span></div><span class="mut">'+hm(a.m)+'</span></div>'}).join('')+'</div>';
   }
+  if(!u.screen&&!(u.apps&&u.apps.length))h+='<div class="note">Ma\u2018lumot hali bo\u2018sh. Telefonni biroz ishlatib, <b>Hozir yangilash</b> ni bosing.'+(LASTERR?'<br><br>Texnik: '+esc(LASTERR):'')+'</div>';
   var ks=last(7);
   h+='<h2>7 kun \u2014 ekran vaqti</h2><div class="card">'+
     bars(ks,function(k){var x=U(k);return x&&x.screen!=null?+x.screen.toFixed(1):0},g.goalScreen+1,
@@ -495,6 +497,6 @@ if(dk()!==TODAY){TODAY=dk();TOMO=shift(TODAY,1)}
 setInterval(function(){if(dk()!==TODAY){TODAY=dk();TOMO=shift(TODAY,1);render()}},60000);
 render();
 
-if(NATIVE)setTimeout(function(){nativeSync(true)},300);</script>
+if(NATIVE)setTimeout(function(){natSync(true)},300);</script>
 </body>
 </html>

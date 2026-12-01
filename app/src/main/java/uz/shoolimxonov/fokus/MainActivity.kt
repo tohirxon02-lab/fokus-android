@@ -135,6 +135,19 @@ class MainActivity : Activity() {
                     if (end > st) totals[pkg] = (totals[pkg] ?: 0L) + (end - st)
                 }
 
+                // Zaxira: hodisalar bo'sh bo'lsa, kunlik statistikadan olamiz
+                if (totals.isEmpty()) {
+                    val list = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+                    if (list != null) {
+                        for (us in list) {
+                            if (us.totalTimeInForeground > 0) {
+                                totals[us.packageName] =
+                                    (totals[us.packageName] ?: 0L) + us.totalTimeInForeground
+                            }
+                        }
+                    }
+                }
+
                 val pm = ctx.packageManager
                 val arr = JSONArray()
                 var totalMs = 0L

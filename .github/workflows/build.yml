@@ -43,8 +43,8 @@ jobs:
       - name: Release yaratish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1
-          name: FOKUS v1
+          tag_name: v1.1
+          name: FOKUS v1.1
           body: "Checklist, fokus rejimi va avtomatik telefon monitoringi. APK ni yuklab o'rnating."
           files: app/build/outputs/apk/debug/app-debug.apk
 
