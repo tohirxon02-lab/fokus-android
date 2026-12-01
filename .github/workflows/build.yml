@@ -2,7 +2,12 @@ name: Build FOKUS APK
 
 on:
   push:
+    paths-ignore:
+      - 'dist/**'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -10,15 +15,6 @@ jobs:
     steps:
       - name: Kodni olish
         uses: actions/checkout@v4
-
-      - name: Arxivni ochish (agar zip yuklangan bo'lsa)
-        run: |
-          for z in *.zip; do
-            [ -e "$z" ] || continue
-            echo "Ochilmoqda: $z"
-            unzip -o "$z" -d .
-          done
-          ls -la
 
       - name: Java 17
         uses: actions/setup-java@v4
@@ -34,9 +30,26 @@ jobs:
       - name: APK yig'ish
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: APK ni yuklash
+      - name: APK ni repoga joylash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/FOKUS.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/FOKUS.apk
+          git commit -m "APK build [skip ci]" || echo "o'zgarish yo'q"
+          git push
+
+      - name: Release yaratish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1
+          name: FOKUS v1
+          body: "Checklist, fokus rejimi va avtomatik telefon monitoringi. APK ni yuklab o'rnating."
+          files: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: APK ni artifact sifatida ham saqlash
         uses: actions/upload-artifact@v4
         with:
           name: FOKUS-apk
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
