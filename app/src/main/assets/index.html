@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d1f">
+<title>FOKUS — kunlik nazorat</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --tx:#eef2fb; --mut:#9aa6c4; --dim:#6f7b9c;
+  --acc:#4d8dff; --ok:#2fd39a; --warn:#ffb13d; --bad:#ff6b6b; --vio:#9b6bff;
+  --glass:rgba(255,255,255,.045); --line:rgba(255,255,255,.085);
+}
+html{background:#070a18}
+body{margin:0;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:120px;min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 85% -5%,rgba(255,80,120,.16),transparent 60%),
+    radial-gradient(760px 620px at 10% 18%,rgba(109,76,255,.22),transparent 62%),
+    radial-gradient(900px 700px at 50% 108%,rgba(40,90,220,.22),transparent 65%),
+    linear-gradient(180deg,#0b0f26 0%,#0d1130 45%,#080b1c 100%);
+  background-attachment:fixed;}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 0}
+/* header */
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.ava{width:46px;height:46px;border-radius:50%;flex:0 0 46px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#4d8dff,#9b6bff);
+  box-shadow:0 6px 18px rgba(77,141,255,.35)}
+.hd h1{font-size:21px;margin:0;letter-spacing:-.4px;font-weight:800}
+.hd .date{font-size:12.5px;color:var(--mut);margin-top:2px}
+.score{margin-left:auto;flex:0 0 auto;text-align:center;background:var(--glass);border:1px solid var(--line);
+  border-radius:16px;padding:8px 12px;backdrop-filter:blur(12px)}
+.score b{display:block;font-size:17px;font-weight:800;line-height:1.1}
+.score span{font-size:9.5px;color:var(--mut);letter-spacing:.4px;text-transform:uppercase}
+h2{font-size:19px;margin:26px 0 12px;letter-spacing:-.3px;font-weight:800}
+/* cards */
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.row{display:flex;align-items:center;gap:12px}
+.sb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mut{color:var(--mut);font-size:13px;line-height:1.55}
+.big{font-size:27px;font-weight:800;letter-spacing:-.6px}
+/* icon tile */
+.ic{width:50px;height:50px;flex:0 0 50px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.ic.b{background:linear-gradient(145deg,#4d8dff,#2f6de0)}
+.ic.p{background:linear-gradient(145deg,#ff5fa2,#e0318a)}
+.ic.v{background:linear-gradient(145deg,#9b6bff,#6c3ff0)}
+.ic.g{background:linear-gradient(145deg,#2fd39a,#18a97b)}
+.ic.o{background:linear-gradient(145deg,#ffa63d,#e07a18)}
+.ic.r{background:linear-gradient(145deg,#ff6b6b,#d93a3a)}
+.ic.sm{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:18px}
+/* tiles grid */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:15px;text-align:left;
+  backdrop-filter:blur(16px);color:var(--tx);display:block;width:100%}
+.tile:active{transform:scale(.98)}
+.tile .tt{font-size:15.5px;font-weight:700;margin-top:12px;letter-spacing:-.2px}
+.tile .ts{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.4}
+/* buttons */
+button{font-family:inherit;cursor:pointer;border:0;transition:transform .12s}
+.btn{background:linear-gradient(145deg,#4d8dff,#3a6fe0);color:#fff;font-weight:700;font-size:14.5px;
+  padding:13px 18px;border-radius:15px;box-shadow:0 8px 22px rgba(77,141,255,.3)}
+.btn.sec{background:var(--glass);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.gh{background:transparent;color:var(--mut);border:1px solid var(--line);box-shadow:none}
+.btn:active{transform:scale(.97)}
+.btn.full{width:100%}
+input,select{font-family:inherit;font-size:15px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:12px 13px;width:100%;outline:none}
+select{appearance:none;-webkit-appearance:none;background-image:none}
+input:focus,select:focus{border-color:var(--acc);background:rgba(77,141,255,.1)}
+input::placeholder{color:#5e6a8c}
+/* ring */
+.ring{position:relative;width:80px;height:80px;flex:0 0 80px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+/* tasks */
+.task{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.task:last-of-type{border-bottom:0}
+.box{flex:0 0 24px;height:24px;border-radius:8px;border:2px solid rgba(255,255,255,.22);margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:#06241a;background:transparent}
+.task.done .box{background:linear-gradient(145deg,#2fd39a,#18a97b);border-color:transparent}
+.task.done .ttx{color:var(--dim);text-decoration:line-through}
+.ttx{flex:1;font-size:15px;line-height:1.35;word-break:break-word}
+.tmeta{font-size:11.5px;color:var(--mut);margin-top:4px}
+.del{background:transparent;color:#4b5676;font-size:20px;padding:0 4px;line-height:1}
+.add{display:flex;gap:8px;margin-top:14px}
+.add .btn{flex:0 0 auto;padding:12px 17px}
+.empty{color:var(--mut);font-size:13.5px;text-align:center;padding:18px 6px;line-height:1.65}
+/* focus */
+.timer{font-size:70px;font-weight:800;text-align:center;letter-spacing:-3.5px;font-variant-numeric:tabular-nums;margin:8px 0 2px;
+  background:linear-gradient(180deg,#fff,#9fc0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tsub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
+.fbtns{display:flex;gap:9px}
+.fbtns .btn{flex:1}
+.modes{display:flex;gap:8px;margin-bottom:16px}
+.modes button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);
+  padding:10px 0;border-radius:14px;font-size:13px;font-weight:600}
+.modes button.on{background:linear-gradient(145deg,rgba(77,141,255,.3),rgba(155,107,255,.22));border-color:rgba(130,165,255,.5);color:#cfe0ff}
+body.zen{background:#05070f}
+body.zen .tabbar,body.zen .hidezen{display:none!important}
+/* charts */
+.bars{display:flex;align-items:flex-end;gap:6px;height:112px;margin-top:6px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{width:100%;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#6ea0ff,#3a6fe0);min-height:4px}
+.bar.ok{background:linear-gradient(180deg,#54e3b4,#18a97b)}
+.bar.bad{background:linear-gradient(180deg,#ff8a8a,#d93a3a)}
+.bar.warn{background:linear-gradient(180deg,#ffc46b,#e07a18)}
+.blab{font-size:10.5px;color:var(--dim)}
+.bval{font-size:10px;color:var(--mut);height:12px}
+/* stat grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.st{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:14px;backdrop-filter:blur(14px)}
+.st .v{font-size:23px;font-weight:800;letter-spacing:-.6px}
+.st .l{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.ar{display:flex;gap:8px;margin-bottom:8px}
+.ar input:first-child{flex:1.6} .ar input:nth-child(2){flex:.8}
+.ulist div{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ulist div:last-child{border:0}
+/* floating tabbar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+  width:calc(100% - 28px);max-width:470px;background:rgba(18,23,48,.82);backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.1);border-radius:30px;
+  display:flex;padding:8px 8px;z-index:50;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.tabbar button{flex:1;background:transparent;color:#7d89aa;font-size:10.5px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:22px}
+.tabbar button .ti{font-size:19px;line-height:1}
+.tabbar button.on{color:#fff;background:linear-gradient(145deg,rgba(77,141,255,.35),rgba(155,107,255,.25))}
+.note{background:linear-gradient(145deg,rgba(255,166,61,.12),rgba(255,100,120,.08));
+  border:1px solid rgba(255,177,61,.3);color:#ffdcae;border-radius:20px;padding:14px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.note b{color:#ffb13d}
+.carry{background:linear-gradient(145deg,rgba(77,141,255,.16),rgba(155,107,255,.12));
+  border:1px solid rgba(130,165,255,.3);border-radius:20px;padding:14px;margin-bottom:12px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%) translateY(14px);
+  background:linear-gradient(145deg,#2fd39a,#18a97b);color:#042419;font-weight:800;font-size:13.5px;
+  padding:11px 20px;border-radius:999px;opacity:0;transition:.25s;z-index:99;pointer-events:none;
+  box-shadow:0 10px 28px rgba(47,211,154,.35)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap" id="view"></div>
+<nav class="tabbar" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+<script>
+
+/* ===== STATE ===== */
+var LS='fokus_v1';
+var S={tasks:{},usage:{},focus:{},settings:{focusLen:25,breakLen:5,goalFocus:120,goalScreen:3,goalUnlock:60}};
+try{var r=localStorage.getItem(LS);if(r){var p=JSON.parse(r);S=Object.assign(S,p);S.settings=Object.assign({focusLen:25,breakLen:5,goalFocus:120,goalScreen:3,goalUnlock:60},p.settings||{});}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function shift(k,n){var p=k.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return dk(d)}
+var TODAY=dk(), TOMO=shift(TODAY,1);
+var UZM=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+var UZD=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+function pretty(k){var p=k.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return UZD[d.getDay()]+', '+(+p[2])+' '+UZM[+p[1]-1]}
+function T(k){return S.tasks[k]||(S.tasks[k]=[])}
+function F(k){return S.focus[k]||(S.focus[k]={min:0,ses:0,leave:0})}
+function U(k){return S.usage[k]||null}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},1800)}
+function hm(m){m=Math.round(m);return m<60?m+' daq':Math.floor(m/60)+' s '+(m%60?(m%60)+' daq':'')}
+
+/* ===== TIMER ===== */
+var TM={run:false,left:S.settings.focusLen*60,mode:'focus',int:null,taskId:null,started:0};
+function tick(){
+  TM.left--;
+  if(TM.left<=0){TM.left=0;stopT(true);return}
+  var el=document.getElementById('tmr'); if(el) el.textContent=fmt(TM.left);
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startT(){
+  if(TM.run)return; TM.run=true; TM.started=Date.now();
+  TM.int=setInterval(tick,1000); document.body.classList.add('zen'); render();
+}
+function pauseT(){
+  if(!TM.run)return;
+  var el=Math.round((Date.now()-TM.started)/60000);
+  if(TM.mode==='focus'&&el>0)addFocus(el,0);
+  TM.run=false;clearInterval(TM.int);document.body.classList.remove('zen');render();
+}
+function stopT(done){
+  var full=TM.mode==='focus'?S.settings.focusLen:S.settings.breakLen;
+  if(TM.run){
+    var el=Math.round((Date.now()-TM.started)/60000);
+    if(TM.mode==='focus'&&el>0)addFocus(el,done?1:0);
+  }
+  TM.run=false;clearInterval(TM.int);document.body.classList.remove('zen');
+  if(done){
+    beep();
+    if(TM.mode==='focus'){
+      if(TM.taskId){var t=T(TODAY).filter(function(x){return x.id===TM.taskId})[0];if(t){t.min=(t.min||0)+full;save()}}
+      TM.mode='break';TM.left=S.settings.breakLen*60;toast('Sessiya tugadi! '+full+' daq fokus ✅');
+    }else{TM.mode='focus';TM.left=S.settings.focusLen*60;toast('Tanaffus tugadi — davom etamiz')}
+  }else{TM.left=(TM.mode==='focus'?S.settings.focusLen:S.settings.breakLen)*60}
+  render();
+}
+function addFocus(min,ses){var f=F(TODAY);f.min+=min;f.ses+=ses;save()}
+function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach(function(d){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.15);o.start(c.currentTime+d);o.stop(c.currentTime+d+.16)})}catch(e){}
+ if('vibrate' in navigator)navigator.vibrate([120,70,120]);}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&TM.run&&TM.mode==='focus'){F(TODAY).leave++;save()}
+});
+
+/* ===== SCORE ===== */
+function score(k){
+  var t=T(k),u=U(k),f=F(k),g=S.settings;
+  var a=t.length?t.filter(function(x){return x.done}).length/t.length:0;
+  var b=Math.min(f.min/(g.goalFocus||120),1);
+  var c=0.5;
+  if(u&&u.screen!=null){c=u.screen<=g.goalScreen?1:Math.max(0,1-(u.screen-g.goalScreen)/(g.goalScreen*1.5))}
+  return Math.round((a*40+b*35+c*25));
+}
+function streak(){
+  var n=0,k=TODAY;
+  for(var i=0;i<400;i++){
+    var t=T(k);
+    var ok=t.length>0&&t.every(function(x){return x.done});
+    if(i===0&&!ok){k=shift(k,-1);continue}
+    if(!ok)break; n++; k=shift(k,-1);
+  }
+  return n;
+}
+function last(n){var a=[],k=TODAY;for(var i=0;i<n;i++){a.unshift(k);k=shift(k,-1)}return a}
+
+/* ===== ACTIONS ===== */
+var TAB='today';
+function go(t){TAB=t;window.scrollTo(0,0);render()}
+function addTask(key,inpId){
+  var i=document.getElementById(inpId);var v=(i.value||'').trim();if(!v)return;
+  T(key).push({id:Date.now()+''+Math.random(),text:v,done:false,min:0});
+  i.value='';save();render();i=document.getElementById(inpId);if(i)i.focus();
+}
+function togg(key,id){
+  var t=T(key).filter(function(x){return x.id===id})[0];if(!t)return;
+  t.done=!t.done;save();
+  if(t.done){var all=T(key);if(all.length&&all.every(function(x){return x.done}))toast('Barcha vazifalar bajarildi! 🔥')}
+  render();
+}
+function delTask(key,id){S.tasks[key]=T(key).filter(function(x){return x.id!==id});save();render()}
+function carry(){
+  var moved=0,k=shift(TODAY,-1);
+  for(var i=0;i<14;i++){
+    var t=T(k),keep=[];
+    t.forEach(function(x){if(!x.done){T(TODAY).push({id:Date.now()+''+Math.random(),text:x.text,done:false,min:0});moved++}else keep.push(x)});
+    S.tasks[k]=keep;k=shift(k,-1);
+  }
+  save();render();toast(moved+' vazifa bugunga ko‘chirildi');
+}
+function pending(){
+  var n=0,k=shift(TODAY,-1);
+  for(var i=0;i<14;i++){n+=T(k).filter(function(x){return !x.done}).length;k=shift(k,-1)}
+  return n;
+}
+function saveUsage(){
+  var h=+(document.getElementById('uh').value||0), m=+(document.getElementById('um').value||0);
+  var un=+(document.getElementById('uu').value||0);
+  var apps=[];
+  for(var i=0;i<3;i++){
+    var n=(document.getElementById('an'+i).value||'').trim(), mm=+(document.getElementById('am'+i).value||0);
+    if(n&&mm)apps.push({n:n,m:mm});
+  }
+  if(!h&&!m&&!un&&!apps.length){toast('Ma‘lumot kiritilmadi');return}
+  S.usage[TODAY]={screen:h+m/60,unlocks:un,apps:apps};
+  save();render();toast('Bugungi monitoring saqlandi ✅');
+}
+function setGoal(f,v){S.settings[f]=+v;save();render()}
+function setMode(m){if(TM.run)return;TM.mode=m;TM.left=(m==='focus'?S.settings.focusLen:S.settings.breakLen)*60;render()}
+function resetAll(){if(confirm('Hamma ma‘lumot o‘chiriladi. Davom etasizmi?')){localStorage.removeItem(LS);location.reload()}}
+
+/* ===== VIEWS ===== */
+function hdr(ini,title,sub,sc){
+  return '<div class="hd"><div class="ava">'+ini+'</div><div><h1>'+title+'</h1><div class="date">'+sub+'</div></div>'+
+   (sc!=null?'<div class="score"><b>'+sc+'</b><span>intizom</span></div>':'')+'</div>';
+}
+function ring(p,sz){
+  sz=sz||78;var R=(sz-9)/2,C=2*Math.PI*R;
+  var col=p>=100?'var(--ok)':p>=50?'var(--acc)':'var(--warn)';
+  return '<div class="ring" style="width:'+sz+'px;height:'+sz+'px;flex-basis:'+sz+'px">'+
+   '<svg width="'+sz+'" height="'+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+R+'" fill="none" stroke="#222a3a" stroke-width="7"/>'+
+   '<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-p/100))+'"/></svg>'+
+   '<div class="pct">'+p+'%</div></div>';
+}
+function taskList(key,ph){
+  var t=T(key),h='';
+  if(!t.length)h+='<div class="empty">Hali vazifa yo‘q.<br>Pastdan qo‘shing — kuningizni aniq yozib qo‘ying.</div>';
+  t.forEach(function(x){
+    h+='<div class="task'+(x.done?' done':'')+'">'+
+      '<button class="box" onclick="togg(\''+key+'\',\''+x.id+'\')">'+(x.done?'✓':'')+'</button>'+
+      '<div class="ttx" onclick="togg(\''+key+'\',\''+x.id+'\')">'+esc(x.text)+
+      (x.min?'<div class="tmeta">⏱ '+hm(x.min)+' fokus</div>':'')+'</div>'+
+      '<button class="del" onclick="delTask(\''+key+'\',\''+x.id+'\')">×</button></div>';
+  });
+  var id='inp_'+key;
+  h+='<div class="add"><input id="'+id+'" placeholder="'+ph+'" onkeydown="if(event.key===\'Enter\')addTask(\''+key+'\',\''+id+'\')"><button class="btn" onclick="addTask(\''+key+'\',\''+id+'\')">+</button></div>';
+  return h;
+}
+function vToday(){
+  var t=T(TODAY),done=t.filter(function(x){return x.done}).length;
+  var p=t.length?Math.round(done/t.length*100):0;
+  var f=F(TODAY),u=U(TODAY),pd=pending();
+  var h=hdr('F','Bugun',pretty(TODAY),score(TODAY));
+
+  h+='<div class="card"><div class="row">'+ring(p)+
+     '<div style="flex:1"><div class="big">'+done+'/'+t.length+'</div>'+
+     '<div class="mut">vazifa bajarildi</div>'+
+     '<div class="mut" style="margin-top:6px">⏱ '+hm(f.min)+' fokus · '+f.ses+' sessiya'+
+     (u?' · 📱 '+u.screen.toFixed(1)+' s':'')+'</div></div></div></div>';
+  if(pd)h+='<div class="carry"><b>'+pd+' bajarilmagan vazifa</b> oldingi kunlardan qolgan.<div style="margin-top:9px"><button class="btn sec" onclick="carry()">Bugunga ko‘chirish</button></div></div>';
+  h+='<div class="tiles" style="margin-top:2px">'+
+    '<button class="tile" onclick="go(\'focus\')"><div class="ic v">\u25c9</div><div class="tt">Fokus rejimi</div><div class="ts">'+hm(f.min)+' / '+hm(S.settings.goalFocus)+'</div></button>'+
+    '<button class="tile" onclick="go(\'mon\')"><div class="ic p">\ud83d\udcf1</div><div class="tt">Monitoring</div><div class="ts">'+(u?u.screen.toFixed(1)+' soat ekran':'Kiritilmagan')+'</div></button>'+
+    '</div>';
+  h+='<h2>Checklist</h2><div class="card">'+taskList(TODAY,'Yangi vazifa...')+'</div>';
+  h+='<h2>Ertaga</h2><div class="card"><div class="mut" style="margin-bottom:4px">'+pretty(TOMO)+' — kuningizni bugun rejalashtirib qo‘ying.</div>'+taskList(TOMO,'Ertangi kun uchun vazifa...')+'</div>';
+  return h;
+}
+function vFocus(){
+  var f=F(TODAY),t=T(TODAY).filter(function(x){return !x.done});
+  var h='';
+  if(!TM.run)h+='<div class="hidezen">'+hdr('\u25c9','Fokus rejimi','Bugun: '+hm(f.min)+' / maqsad '+hm(S.settings.goalFocus),null)+'</div>';
+  h+='<div class="card" style="padding:20px 14px">';
+  if(!TM.run)h+='<div class="modes"><button class="'+(TM.mode==='focus'?'on':'')+'" onclick="setMode(\'focus\')">Fokus '+S.settings.focusLen+' daq</button><button class="'+(TM.mode==='break'?'on':'')+'" onclick="setMode(\'break\')">Tanaffus '+S.settings.breakLen+' daq</button></div>';
+  h+='<div class="timer" id="tmr">'+fmt(TM.left)+'</div>';
+  h+='<div class="tsub">'+(TM.run?(TM.mode==='focus'?'🔒 Fokusdasiz — telefonni qo‘yib turing':'☕ Tanaffus'):'Boshlash uchun tayyor')+'</div>';
+  if(!TM.run&&TM.mode==='focus'&&t.length){
+    h+='<select id="ftask" onchange="TM.taskId=this.value" style="margin-bottom:11px"><option value="">Vazifa tanlanmagan</option>'+
+      t.map(function(x){return '<option value="'+x.id+'"'+(TM.taskId===x.id?' selected':'')+'>'+esc(x.text)+'</option>'}).join('')+'</select>';
+  }
+  h+='<div class="fbtns">';
+  h+= TM.run? '<button class="btn sec" onclick="pauseT()">Pauza</button><button class="btn gh" onclick="stopT(false)">To‘xtatish</button>'
+            : '<button class="btn full" onclick="startT()">Boshlash</button>';
+  h+='</div></div>';
+  if(!TM.run){
+    h+='<div class="grid hidezen"><div class="st"><div class="v">'+hm(f.min)+'</div><div class="l">bugungi fokus</div></div>'+
+      '<div class="st"><div class="v">'+f.ses+'</div><div class="l">tugatilgan sessiya</div></div>'+
+      '<div class="st"><div class="v" style="color:'+(f.leave>3?'var(--bad)':'var(--tx)')+'">'+f.leave+'</div><div class="l">fokus vaqtida ilovadan chiqish</div></div>'+
+      '<div class="st"><div class="v">'+Math.min(100,Math.round(f.min/S.settings.goalFocus*100))+'%</div><div class="l">kunlik fokus maqsadi</div></div></div>';
+    h+='<h2 class="hidezen">Sozlamalar</h2><div class="card hidezen">'+
+      '<div class="sb" style="margin-bottom:10px"><div class="mut">Fokus uzunligi</div><select style="width:120px" onchange="setGoal(\'focusLen\',this.value);setMode(\'focus\')">'+[15,25,30,45,50,60,90].map(function(v){return '<option value="'+v+'"'+(S.settings.focusLen===v?' selected':'')+'>'+v+' daq</option>'}).join('')+'</select></div>'+
+      '<div class="sb" style="margin-bottom:10px"><div class="mut">Tanaffus</div><select style="width:120px" onchange="setGoal(\'breakLen\',this.value)">'+[5,10,15,20].map(function(v){return '<option value="'+v+'"'+(S.settings.breakLen===v?' selected':'')+'>'+v+' daq</option>'}).join('')+'</select></div>'+
+      '<div class="sb"><div class="mut">Kunlik fokus maqsadi</div><select style="width:120px" onchange="setGoal(\'goalFocus\',this.value)">'+[60,90,120,180,240,300].map(function(v){return '<option value="'+v+'"'+(S.settings.goalFocus===v?' selected':'')+'>'+hm(v)+'</option>'}).join('')+'</select></div></div>';
+  }
+  return h;
+}
+function bars(keys,valf,maxv,colf,labf){
+  var mx=Math.max(maxv||0,1);keys.forEach(function(k){mx=Math.max(mx,valf(k))});
+  var h='<div class="bars">';
+  keys.forEach(function(k){
+    var v=valf(k),hp=Math.round(v/mx*100);
+    h+='<div class="bcol"><div class="bval">'+(v?labf(v):'')+'</div><div class="bar '+colf(v)+'" style="height:'+hp+'%"></div>'+
+       '<div class="blab">'+(+k.split('-')[2])+'</div></div>';
+  });
+  return h+'</div>';
+}
+function vMonitor(){
+  if(NATIVE)return vMonNative();
+  var u=U(TODAY)||{screen:null,unlocks:0,apps:[]},g=S.settings;
+  var h=hdr('\ud83d\udcf1','Monitoring','Ekran vaqti \u00b7 ilovalar \u00b7 unlock',null);
+  h+='<div class="note"><b>Diqqat:</b> veb-ilova telefonning ekran vaqtini, ilovalar statistikasini va blokdan ochish sonini <b>o‘zi o‘qiy olmaydi</b> — bu ma‘lumotni faqat operatsion tizim beradi. '+
+   'Shuning uchun kuniga 1 marta (kechqurun) telefonning o‘z hisobotidan ko‘chirib yozasiz:<br>'+
+   '• <b>Android:</b> Sozlamalar → Digital Wellbeing → Boshqaruv paneli<br>'+
+   '• <b>iPhone:</b> Sozlamalar → Screen Time → Barcha faollikni ko‘rish<br>'+
+   '30 soniya ish, lekin grafik va intizom bali avtomatik hisoblanadi.</div>';
+  h+='<div class="card"><div class="mut" style="margin-bottom:10px">Bugungi ekran vaqti</div>'+
+    '<div class="row" style="margin-bottom:12px"><input id="uh" type="number" min="0" max="24" placeholder="soat" value="'+(u.screen!=null?Math.floor(u.screen):'')+'">'+
+    '<input id="um" type="number" min="0" max="59" placeholder="daqiqa" value="'+(u.screen!=null?Math.round((u.screen%1)*60):'')+'"></div>'+
+    '<div class="mut" style="margin-bottom:10px">Blokdan ochish (unlock) soni</div>'+
+    '<input id="uu" type="number" min="0" placeholder="masalan 84" value="'+(u.unlocks||'')+'" style="margin-bottom:14px">'+
+    '<div class="mut" style="margin-bottom:10px">Eng ko‘p kirilgan 3 ilova (nomi + daqiqa)</div>';
+  for(var i=0;i<3;i++){
+    var a=(u.apps||[])[i]||{n:'',m:''};
+    h+='<div class="ar"><input id="an'+i+'" placeholder="Ilova nomi" value="'+esc(a.n)+'"><input id="am'+i+'" type="number" min="0" placeholder="daq" value="'+(a.m||'')+'"></div>';
+  }
+  h+='<button class="btn full" style="margin-top:8px" onclick="saveUsage()">Bugungi ma‘lumotni saqlash</button></div>';
+  if(u.screen!=null){
+    var over=u.screen>g.goalScreen;
+    h+='<div class="grid"><div class="st"><div class="v" style="color:'+(over?'var(--bad)':'var(--ok)')+'">'+u.screen.toFixed(1)+' s</div><div class="l">ekran vaqti · limit '+g.goalScreen+' s</div></div>'+
+      '<div class="st"><div class="v" style="color:'+(u.unlocks>g.goalUnlock?'var(--warn)':'var(--ok)')+'">'+u.unlocks+'</div><div class="l">blokdan ochish · limit '+g.goalUnlock+'</div></div></div>';
+    if(u.apps&&u.apps.length){
+      h+='<h2>Bugun eng ko‘p</h2><div class="card ulist">'+u.apps.sort(function(a,b){return b.m-a.m}).map(function(a){
+        return '<div><span>'+esc(a.n)+'</span><span class="mut">'+hm(a.m)+'</span></div>'}).join('')+'</div>';
+    }
+  }
+  var ks=last(7);
+  h+='<h2>Oxirgi 7 kun — ekran vaqti</h2><div class="card">'+
+    bars(ks,function(k){var x=U(k);return x&&x.screen!=null?+x.screen.toFixed(1):0},g.goalScreen+1,
+      function(v){return v===0?'':(v<=g.goalScreen?'ok':'bad')},function(v){return v.toFixed(1)})+
+    '<div class="mut" style="margin-top:8px;text-align:center">Yashil = limit ichida ('+g.goalScreen+' soat), qizil = oshgan</div></div>';
+  h+='<h2>Oxirgi 7 kun — blokdan ochish</h2><div class="card">'+
+    bars(ks,function(k){var x=U(k);return x?x.unlocks||0:0},g.goalUnlock,
+      function(v){return v===0?'':(v<=g.goalUnlock?'ok':'warn')},function(v){return v})+'</div>';
+  h+='<h2>Limitlar</h2><div class="card">'+
+    '<div class="sb" style="margin-bottom:10px"><div class="mut">Kunlik ekran limiti</div><select style="width:120px" onchange="setGoal(\'goalScreen\',this.value)">'+[1,2,3,4,5,6].map(function(v){return '<option value="'+v+'"'+(g.goalScreen===v?' selected':'')+'>'+v+' soat</option>'}).join('')+'</select></div>'+
+    '<div class="sb"><div class="mut">Unlock limiti</div><select style="width:120px" onchange="setGoal(\'goalUnlock\',this.value)">'+[30,40,50,60,80,100].map(function(v){return '<option value="'+v+'"'+(g.goalUnlock===v?' selected':'')+'>'+v+' marta</option>'}).join('')+'</select></div></div>';
+  return h;
+}
+function vStats(){
+  var ks=last(14),g=S.settings;
+  var tot=0,don=0,fm=0,sc=0,scn=0,un=0,unn=0,ld=0;
+  ks.forEach(function(k){var t=T(k);tot+=t.length;don+=t.filter(function(x){return x.done}).length;
+    fm+=F(k).min;var u=U(k);if(u&&u.screen!=null){sc+=u.screen;scn++}if(u&&u.unlocks){un+=u.unlocks;unn++}
+    if(t.length||F(k).min||u)ld++;});
+  var avgS=scn?(sc/scn):0, avgU=unn?Math.round(un/unn):0;
+  var h=hdr('\u2197','Statistika',streak()+' kun ketma-ket \ud83d\udd25',null);
+
+  h+='<div class="grid"><div class="st"><div class="v">'+don+'/'+tot+'</div><div class="l">bajarilgan vazifa</div></div>'+
+   '<div class="st"><div class="v">'+hm(fm)+'</div><div class="l">umumiy fokus vaqti</div></div>'+
+   '<div class="st"><div class="v">'+(avgS?avgS.toFixed(1)+' s':'—')+'</div><div class="l">o‘rtacha ekran vaqti</div></div>'+
+   '<div class="st"><div class="v">'+(avgU||'—')+'</div><div class="l">o‘rtacha unlock</div></div></div>';
+  h+='<h2>Intizom bali (14 kun)</h2><div class="card">'+
+    bars(ks,function(k){return score(k)},100,function(v){return v>=70?'ok':v>=40?'warn':(v?'bad':'')},function(v){return v})+
+    '<div class="mut" style="margin-top:8px;text-align:center">40% vazifa · 35% fokus · 25% ekran vaqti</div></div>';
+  h+='<h2>Kunlik fokus (daqiqa)</h2><div class="card">'+
+    bars(ks,function(k){return F(k).min},g.goalFocus,function(v){return v>=g.goalFocus?'ok':(v?'':'')},function(v){return v})+'</div>';
+  var ins=[];
+  if(avgS&&avgS>g.goalScreen)ins.push('Ekran vaqtingiz limitdan <b>'+(avgS-g.goalScreen).toFixed(1)+' soat</b> ko‘p — bu oyda ~'+Math.round((avgS-g.goalScreen)*30)+' soat yo‘qotish.');
+  if(avgU>g.goalUnlock)ins.push('Kuniga <b>'+avgU+' marta</b> blokdan ochyapsiz. Har ochish fokusni ~20 daqiqaga buzadi.');
+  if(fm&&tot)ins.push('Har bir bajarilgan vazifaga o‘rtacha <b>'+hm(don?fm/don:0)+'</b> fokus ketgan.');
+  if(streak()>=3)ins.push('<b>'+streak()+' kun</b> ketma-ket to‘liq bajardingiz — seriyani buzmang.');
+  if(!ins.length)ins.push('Bir necha kun ma‘lumot kiriting — keyin shu yerda tahlil chiqadi.');
+  h+='<h2>Xulosa</h2><div class="card mut" style="line-height:1.75">'+ins.map(function(x){return '• '+x}).join('<br>')+'</div>';
+  h+='<div class="card" style="margin-top:18px"><div class="mut" style="margin-bottom:10px">Ma‘lumot shu telefonning brauzerida saqlanadi.</div><button class="btn gh full" onclick="resetAll()">Hamma ma‘lumotni o‘chirish</button></div>';
+  return h;
+}
+var NATIVE=false;
+try{NATIVE=!!(window.Fokus&&window.Fokus.ready&&window.Fokus.ready())}catch(e){NATIVE=false}
+function natPerm(){try{return NATIVE&&window.Fokus.hasPerm()}catch(e){return false}}
+function nativeSync(silent){
+  if(!NATIVE)return false;
+  if(!natPerm()){render();return false}
+  var n=0;
+  for(var o=0;o<14;o++){
+    try{
+      var d=JSON.parse(window.Fokus.stats(o));
+      if(!d||!d.ok)continue;
+      var k=shift(TODAY,-o);
+      S.usage[k]={screen:d.screenMin/60,unlocks:d.unlocks||0,apps:(d.apps||[]).map(function(a){return{n:a.n,m:a.m}}),auto:true};
+      n++;
+    }catch(e){}
+  }
+  save();render();
+  if(!silent)toast(n+' kunlik statistika yangilandi');
+  return true;
+}
+window.nativeSync=function(){return nativeSync(true)};
+function vMonNative(){
+  var g=S.settings,u=U(TODAY);
+  var h=hdr('\ud83d\udcf1','Monitoring','Avtomatik \u00b7 tizimdan o\u2018qiladi',null);
+  if(!natPerm()){
+    h+='<div class="note"><b>Ruxsat kerak.</b> Telefon statistikasini o\u2018qish uchun FOKUS ilovasiga <b>Usage access</b> ruxsatini bering. '+
+      'Bu ruxsat faqat ekran vaqti, ilova nomlari va unlock sonini o\u2018qiydi \u2014 ichidagi ma\u2018lumot emas.</div>'+
+      '<div class="card"><button class="btn full" onclick="window.Fokus.openPerm()">Ruxsat berish (Usage access)</button>'+
+      '<div class="mut" style="margin-top:12px;text-align:center">Ro\u2018yxatdan <b>FOKUS</b> ni toping \u2192 yoqing \u2192 orqaga qayting</div></div>';
+    return h;
+  }
+  if(!u)nativeSync(true);
+  u=U(TODAY)||{screen:0,unlocks:0,apps:[]};
+  var over=u.screen>g.goalScreen;
+  h+='<div class="card"><div class="row"><div class="ic g">\u2713</div><div style="flex:1">'+
+    '<div style="font-weight:700;font-size:15px">Avtomatik rejim yoqilgan</div>'+
+    '<div class="mut">Ma\u2018lumot telefon tizimidan olinadi</div></div></div>'+
+    '<button class="btn sec full" style="margin-top:13px" onclick="nativeSync(false)">Hozir yangilash</button></div>';
+  h+='<div class="grid"><div class="st"><div class="v" style="color:'+(over?'var(--bad)':'var(--ok)')+'">'+u.screen.toFixed(1)+' s</div><div class="l">bugungi ekran vaqti \u00b7 limit '+g.goalScreen+' s</div></div>'+
+    '<div class="st"><div class="v" style="color:'+(u.unlocks>g.goalUnlock?'var(--warn)':'var(--ok)')+'">'+u.unlocks+'</div><div class="l">blokdan ochish \u00b7 limit '+g.goalUnlock+'</div></div></div>';
+  if(u.apps&&u.apps.length){
+    h+='<h2>Bugun eng ko\u2018p</h2><div class="card ulist">'+u.apps.slice(0,6).map(function(a,i){
+      var cl=['b','p','v','o','g','r'][i%6];
+      return '<div><div class="row" style="gap:10px"><div class="ic sm '+cl+'">'+esc(a.n.charAt(0).toUpperCase())+'</div><span>'+esc(a.n)+'</span></div><span class="mut">'+hm(a.m)+'</span></div>'}).join('')+'</div>';
+  }
+  var ks=last(7);
+  h+='<h2>7 kun \u2014 ekran vaqti</h2><div class="card">'+
+    bars(ks,function(k){var x=U(k);return x&&x.screen!=null?+x.screen.toFixed(1):0},g.goalScreen+1,
+      function(v){return v===0?'':(v<=g.goalScreen?'ok':'bad')},function(v){return v.toFixed(1)})+
+    '<div class="mut" style="margin-top:10px;text-align:center">Yashil = '+g.goalScreen+' soat limit ichida</div></div>';
+  h+='<h2>7 kun \u2014 blokdan ochish</h2><div class="card">'+
+    bars(ks,function(k){var x=U(k);return x?x.unlocks||0:0},g.goalUnlock,
+      function(v){return v===0?'':(v<=g.goalUnlock?'ok':'warn')},function(v){return v})+'</div>';
+  h+='<h2>Limitlar</h2><div class="card">'+
+    '<div class="sb" style="margin-bottom:12px"><div class="mut">Kunlik ekran limiti</div><select style="width:125px" onchange="setGoal(\'goalScreen\',this.value)">'+[1,2,3,4,5,6].map(function(v){return '<option value="'+v+'"'+(g.goalScreen===v?' selected':'')+'>'+v+' soat</option>'}).join('')+'</select></div>'+
+    '<div class="sb"><div class="mut">Unlock limiti</div><select style="width:125px" onchange="setGoal(\'goalUnlock\',this.value)">'+[30,40,50,60,80,100].map(function(v){return '<option value="'+v+'"'+(g.goalUnlock===v?' selected':'')+'>'+v+' marta</option>'}).join('')+'</select></div></div>';
+  return h;
+}
+/* ===== RENDER ===== */
+function render(){
+  var v=document.getElementById('view');
+  v.innerHTML = TAB==='today'?vToday():TAB==='focus'?vFocus():TAB==='mon'?vMonitor():vStats();
+  var tb=[['today','✔︎','Bugun'],['focus','◉','Fokus'],['mon','▤','Monitoring'],['stats','↗','Statistika']];
+  document.getElementById('tabs').innerHTML=tb.map(function(t){
+    return '<button class="'+(TAB===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="ti">'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+}
+if(dk()!==TODAY){TODAY=dk();TOMO=shift(TODAY,1)}
+setInterval(function(){if(dk()!==TODAY){TODAY=dk();TOMO=shift(TODAY,1);render()}},60000);
+render();
+
+if(NATIVE)setTimeout(function(){nativeSync(true)},300);</script>
+</body>
+</html>
